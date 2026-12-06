@@ -3,7 +3,8 @@ import 'package:http/http.dart' as http;
 import '../models/message.dart';
 
 class ApiService {
-  static const String endpoint = 'https://api.groq.com/openai/v1/chat/completions';
+  static const String _base =
+      'https://generativelanguage.googleapis.com/v1beta/models';
 
   Future<String> sendChat({
     required String apiKey,
@@ -11,22 +12,33 @@ class ApiService {
     required List<ChatMessage> history,
     required String systemPrompt,
   }) async {
+    final url = Uri.parse('$_base/$model:generateContent?key=$apiKey');
+
+    final contents = history.map((m) {
+      return {
+        'role': m.role == 'assistant' ? 'model' : 'user',
+        'parts': [
+          {'text': m.content}
+        ],
+      };
+    }).toList();
+
     final body = {
-      'model': model,
-      'messages': [
-        {'role': 'system', 'content': systemPrompt},
-        ...history.map((m) => m.toApiJson()),
-      ],
-      'temperature': 0.7,
-      'max_tokens': 4096,
+      'systemInstruction': {
+        'parts': [
+          {'text': systemPrompt}
+        ]
+      },
+      'contents': contents,
+      'generationConfig': {
+        'temperature': 0.7,
+        'maxOutputTokens': 8192,
+      },
     };
 
     final res = await http.post(
-      Uri.parse(endpoint),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $apiKey',
-      },
+      url,
+      headers: {'Content-Type': 'application/json'},
       body: jsonEncode(body),
     );
 
@@ -36,6 +48,10 @@ class ApiService {
     }
 
     final data = jsonDecode(res.body);
-    return data['choices'][0]['message']['content'] as String;
+    final parts = data['candidates']?[0]?['content']?['parts'] as List?;
+    if (parts == null || parts.isEmpty) {
+      throw Exception('Empty response from Gemini');
+    }
+    return parts.map((p) => p['text'] ?? '').join();
   }
 }
