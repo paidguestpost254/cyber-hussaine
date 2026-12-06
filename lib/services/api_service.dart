@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import '../models/message.dart';
 
 class ApiService {
-  static const String endpoint = 'https://api.openai.com/v1/chat/completions';
+  static const String endpoint = 'https://api.groq.com/openai/v1/chat/completions';
 
   Future<String> sendChat({
     required String apiKey,
@@ -18,6 +18,7 @@ class ApiService {
         ...history.map((m) => m.toApiJson()),
       ],
       'temperature': 0.7,
+      'max_tokens': 4096,
     };
 
     final res = await http.post(

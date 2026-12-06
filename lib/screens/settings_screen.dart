@@ -14,10 +14,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final _systemCtrl = TextEditingController();
   String _model = 'gpt-4o-mini';
   bool _loading = true;
-
-  static const _models = ['gpt-4o-mini', 'gpt-4o', 'gpt-4-turbo', 'gpt-3.5-turbo'];
-
-  @override
+static const _models = [
+  'llama-3.3-70b-versatile',
+  'llama-3.1-8b-instant',
+  'deepseek-r1-distill-llama-70b',
+  'qwen/qwen3-32b',
+];
+  
+@override
   void initState() {
     super.initState();
     _load();

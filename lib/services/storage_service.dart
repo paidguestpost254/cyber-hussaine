@@ -12,7 +12,7 @@ class StorageService {
       (await SharedPreferences.getInstance()).setString(_keyApi, v);
 
   Future<String> getModel() async =>
-      (await SharedPreferences.getInstance()).getString(_keyModel) ?? 'gpt-4o-mini';
+      (await SharedPreferences.getInstance()).getString(_keyModel) ?? 'llama-3.3-70b-versatile';
 
   Future<void> setModel(String v) async =>
       (await SharedPreferences.getInstance()).setString(_keyModel, v);
